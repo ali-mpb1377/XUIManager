@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,25 +27,32 @@ import kotlinx.coroutines.launch
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun Panel(url: String, close: () -> Unit) {
-    val height = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
-    val y = remember { Animatable(height) }
     val scope = rememberCoroutineScope()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val height = constraints.maxHeight.toFloat()
+    val bottom = height - with(LocalDensity.current) { 56.dp.toPx() }
+    val y = remember { Animatable(height) }
+    var minimized by remember { mutableStateOf(false) }
+    fun move(down: Boolean) { minimized = down; scope.launch { y.animateTo(if (down) bottom else 0f) } }
     var view by remember { mutableStateOf<WebView?>(null) }
     var progress by remember { mutableIntStateOf(0) }
     fun dismiss() { scope.launch { y.animateTo(height); close() } }
     LaunchedEffect(Unit) { y.animateTo(0f) }
-    BackHandler { view?.takeIf { it.canGoBack() }?.goBack() ?: dismiss() }
+    BackHandler(!minimized) { view?.takeIf { it.canGoBack() }?.goBack() ?: move(true) }
     Surface(Modifier.fillMaxSize().graphicsLayer { translationY = y.value }) {
         Column {
             Row(Modifier.fillMaxWidth().pointerInput(Unit) {
                 detectVerticalDragGestures(
-                    onDragEnd = { if (y.value > height / 5) dismiss() else scope.launch { y.animateTo(0f) } },
-                    onDragCancel = { scope.launch { y.animateTo(0f) } }
-                ) { _, dy -> scope.launch { y.snapTo((y.value + dy).coerceAtLeast(0f)) } }
-            }, Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                IconButton({ dismiss() }) { Icon(Icons.Default.KeyboardArrowDown, null) }
+                    onDragEnd = { move(y.value > if (minimized) bottom - height / 5 else height / 5) },
+                    onDragCancel = { move(minimized) }
+                ) { _, dy -> scope.launch { y.snapTo((y.value + dy).coerceIn(0f, bottom)) } }
+            }.height(56.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                IconButton({ move(!minimized) }) { Icon(if (minimized) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, null) }
                 Text("3x-ui")
-                IconButton({ view?.reload() }) { Icon(Icons.Default.Refresh, null) }
+                Row {
+                    if (!minimized) IconButton({ view?.reload() }) { Icon(Icons.Default.Refresh, null) }
+                    IconButton({ dismiss() }) { Icon(Icons.Default.Close, null) }
+                }
             }
             if (progress < 100) LinearProgressIndicator({ progress / 100f }, Modifier.fillMaxWidth())
             AndroidView({ c ->
@@ -61,4 +70,5 @@ fun Panel(url: String, close: () -> Unit) {
             }, Modifier.fillMaxSize(), onRelease = { it.destroy() })
         }
     }
+}
 }

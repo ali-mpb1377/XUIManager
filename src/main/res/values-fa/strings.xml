@@ -28,4 +28,6 @@
 <string name="alerts">هشدار سرورها</string>
 <string name="w_small">خلاصه XUI</string>
 <string name="w_list">لیست سرورهای XUI</string>
+<string name="w_tile">ویجت شیشه‌ای XUI</string>
+<string name="change">تغییر سرور</string>
 </resources>

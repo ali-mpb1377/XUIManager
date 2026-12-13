@@ -99,6 +99,7 @@ fun App(store: Store) {
     }
 
     Scaffold(
+        modifier = Modifier.padding(bottom = if (web != null) 56.dp else 0.dp),
         contentWindowInsets = WindowInsets(0),
         floatingActionButton = {
             if (tab == 0) ExtendedFloatingActionButton({ editing = Server() }, containerColor = MaterialTheme.colorScheme.primaryContainer) {
@@ -157,7 +158,7 @@ fun App(store: Store) {
             }
         }
     }
-    web?.let { Panel(it) { web = null } }
+    web?.let { key(it) { Panel(it) { web = null } } }
 }
 
 @Composable

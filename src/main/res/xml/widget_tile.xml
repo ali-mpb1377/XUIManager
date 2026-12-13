@@ -1,0 +1,1 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="40dp" android:minHeight="40dp" android:targetCellWidth="1" android:targetCellHeight="1" android:initialLayout="@layout/tile" android:configure="app.xui.manager.PickActivity" android:updatePeriodMillis="0"/>

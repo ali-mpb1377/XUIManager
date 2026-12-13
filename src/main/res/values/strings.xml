@@ -28,4 +28,6 @@
 <string name="alerts">Server alerts</string>
 <string name="w_small">XUI summary</string>
 <string name="w_list">XUI server list</string>
+<string name="w_tile">XUI glass</string>
+<string name="change">Change server</string>
 </resources>

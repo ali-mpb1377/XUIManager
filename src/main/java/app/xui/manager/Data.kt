@@ -20,7 +20,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 data class Server(val id: String = UUID.randomUUID().toString(), val name: String = "", val url: String = "", val token: String = "", val country: String = "")
 
-data class Status(val cpu: Int?, val ram: Int?, val disk: Int?, val xray: String?, val version: String?, val sent: Long?, val recv: Long?, val ip: String?)
+data class Status(val cpu: Int?, val ram: Int?, val disk: Int?, val xray: String?, val version: String?, val sent: Long?, val recv: Long?, val ip: String?, val up: Long? = null, val down: Long? = null)
 
 fun parseStatus(body: String): Status {
     val root = JSONObject(body)
@@ -35,7 +35,9 @@ fun parseStatus(body: String): Status {
         if (o.has("cpu") && "cpu" !in na) o.getDouble("cpu").toInt() else null,
         pct("mem"), pct("disk"), text("xray", "state"),
         o.optString("panelVersion").ifBlank { null },
-        net?.optLong("sent"), net?.optLong("recv"), text("publicIP", "ipv4")
+        net?.optLong("sent"), net?.optLong("recv"), text("publicIP", "ipv4"),
+        o.optJSONObject("netIO")?.takeIf { "netUp" !in na }?.optLong("up"),
+        o.optJSONObject("netIO")?.takeIf { "netDown" !in na }?.optLong("down")
     )
 }
 

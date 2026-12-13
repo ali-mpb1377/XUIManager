@@ -37,12 +37,14 @@ class Monitor(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             prefs.edit().putBoolean(s.id, ok).apply()
             val st = r.getOrNull()
             val cc = s.country.ifEmpty { if (ok) countryFor(s, st?.ip).orEmpty() else "" }
+            prefs.edit().putString("cc_" + s.id, cc).apply()
             (if (ok) "🟢 " else "🔴 ") + flag(cc) + " " + s.name +
                 if (ok) "   CPU ${st?.cpu?.let { "$it%" } ?: "N/A"}  RAM ${st?.ram?.let { "$it%" } ?: "N/A"}" else ""
         }
         val time = android.text.format.DateFormat.getTimeFormat(c).format(java.util.Date())
         draw(c, SmallWidget::class.java, "🟢 $up    🔴 ${lines.size - up}", time)
         draw(c, ListWidget::class.java, lines.joinToString("\n"), time)
+        drawTiles(c)
         return Result.success()
     }
 }
