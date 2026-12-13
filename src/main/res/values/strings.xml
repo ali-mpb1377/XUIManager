@@ -25,4 +25,7 @@
 <string name="refresh">Refresh</string>
 <string name="back">Back</string>
 <string name="empty">No servers yet</string>
+<string name="alerts">Server alerts</string>
+<string name="w_small">XUI summary</string>
+<string name="w_list">XUI server list</string>
 </resources>

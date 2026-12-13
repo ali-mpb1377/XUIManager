@@ -61,6 +61,14 @@ suspend fun countryOf(ip: String): String? = countries[ip] ?: withContext(Dispat
     }.getOrNull()?.also { countries[ip] = it }
 }
 
+// Panel may not report its public IP; fall back to the address of the panel host.
+suspend fun countryFor(s: Server, ip: String?): String? {
+    val target = ip ?: withContext(Dispatchers.IO) {
+        runCatching { java.net.InetAddress.getByName(java.net.URI(s.url).host).hostAddress }.getOrNull()
+    }
+    return target?.let { countryOf(it) }
+}
+
 class Store(context: Context) {
     private val prefs = context.getSharedPreferences("servers", Context.MODE_PRIVATE)
 

@@ -32,9 +32,12 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import android.text.format.Formatter
 
 class MainActivity : AppCompatActivity() {
+    override fun onStop() { super.onStop(); checkNow(this) }
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         val store = Store(this)
+        if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 0)
+        schedule(this)
         setContent {
             AppTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.safeDrawingPadding()) { App(store) } } }
         }
@@ -83,32 +86,3 @@ fun Editor(s: Server, cancel: () -> Unit, save: (Server) -> Unit) {
     }
 }
 
-// SSL errors keep WebView's default behaviour: the load is cancelled.
-@SuppressLint("SetJavaScriptEnabled")
-@Composable
-fun Panel(url: String, close: () -> Unit) {
-    var view by remember { mutableStateOf<WebView?>(null) }
-    var progress by remember { mutableIntStateOf(0) }
-    fun back() { view?.takeIf { it.canGoBack() }?.goBack() ?: close() }
-    BackHandler { back() }
-    Column {
-        Row {
-            TextButton({ back() }) { Text(stringResource(R.string.back)) }
-            TextButton({ view?.reload() }) { Text(stringResource(R.string.refresh)) }
-        }
-        if (progress < 100) LinearProgressIndicator({ progress / 100f }, Modifier.fillMaxWidth())
-        AndroidView({ c ->
-            WebView(c).apply {
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.allowFileAccess = false
-                webViewClient = WebViewClient()
-                webChromeClient = object : WebChromeClient() {
-                    override fun onProgressChanged(v: WebView, p: Int) { progress = p }
-                }
-                loadUrl(url)
-                view = this
-            }
-        }, Modifier.fillMaxSize(), onRelease = { it.destroy() })
-    }
-}

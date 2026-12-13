@@ -82,8 +82,7 @@ fun App(store: Store) {
                     while (true) {
                         val r = runCatching { fetchStatus(s) }
                         results[s.id] = r
-                        val ip = r.getOrNull()?.ip
-                        if (s.country.isEmpty() && ip != null) countryOf(ip)?.let { countries[s.id] = it }
+                        if (s.country.isEmpty() && r.isSuccess) countryFor(s, r.getOrNull()?.ip)?.let { countries[s.id] = it }
                         delay(10_000)
                     }
                 }
@@ -91,7 +90,6 @@ fun App(store: Store) {
         }
     }
 
-    web?.let { Panel(it) { web = null }; return }
     editing?.let { s ->
         Editor(s, { editing = null }) { new ->
             update(if (servers.any { it.id == new.id }) servers.map { if (it.id == new.id) new else it } else servers + new)
@@ -159,6 +157,7 @@ fun App(store: Store) {
             }
         }
     }
+    web?.let { Panel(it) { web = null } }
 }
 
 @Composable

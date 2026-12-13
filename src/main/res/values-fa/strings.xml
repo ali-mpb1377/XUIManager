@@ -25,4 +25,7 @@
 <string name="refresh">تازه‌سازی</string>
 <string name="back">بازگشت</string>
 <string name="empty">هنوز سروری اضافه نشده</string>
+<string name="alerts">هشدار سرورها</string>
+<string name="w_small">خلاصه XUI</string>
+<string name="w_list">لیست سرورهای XUI</string>
 </resources>
