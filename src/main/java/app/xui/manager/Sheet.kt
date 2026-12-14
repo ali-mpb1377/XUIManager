@@ -57,6 +57,12 @@ fun Panel(url: String, close: () -> Unit) {
             if (progress < 100) LinearProgressIndicator({ progress / 100f }, Modifier.fillMaxWidth())
             AndroidView({ c ->
                 WebView(c).apply {
+                    layoutParams = android.view.ViewGroup.LayoutParams(-1, -1)
+                    settings.useWideViewPort = true
+                    settings.loadWithOverviewMode = true
+                    settings.setSupportZoom(true)
+                    settings.builtInZoomControls = true
+                    settings.displayZoomControls = false
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.allowFileAccess = false
